@@ -13,7 +13,7 @@ const server = createServer(app);
 const io = new Server(server, { maxHttpBufferSize: 32768 });
 app.use(express.static(path.join(root, 'public')));
 app.use('/three', express.static(path.join(root, 'node_modules/three/build')));
-app.get('/version',(req,res)=>res.json({version:'4.3'}));
+app.get('/version',(req,res)=>res.json({version:'4.6'}));
 app.get('/health', (req, res) => res.send('OK'));
 const players = new Map(), voice = new Set();
 const voicePresence = () => io.emit('voicePresence', [...voice]);
@@ -21,7 +21,7 @@ const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 
 io.on('connection', socket => {
   if (players.size >= 30) { socket.emit('full'); socket.disconnect(true); return; }
-  const p = { id: socket.id, name: 'Khách', role: 'visitor', pet: 'none', joined: false, x: 0, z: 8, color: Math.floor(Math.random() * 0xffffff) };
+  const p = { id: socket.id, name: 'Khách', role: 'visitor', job: 'guest', pet: 'none', joined: false, x: 0, z: 8, color: Math.floor(Math.random() * 0xffffff), facing:0 };
   players.set(socket.id, p);
   socket.emit('init', { id: socket.id, players: [...players.values()] });
   io.emit('presence', [...players.values()]);
@@ -41,9 +41,10 @@ io.on('connection', socket => {
     }
     p.name = d.name.trim().slice(0, 24) || 'Khách';
     p.role = admin ? 'admin' : 'visitor';
+    p.job = admin ? 'guest' : 'guest';
     p.pet = d.pet;
     p.joined = true;
-    ack({ ok: true, role: p.role });
+    ack({ ok: true, role: p.role, job: p.job });
     io.emit('presence', [...players.values()]);
   });
 
@@ -72,7 +73,7 @@ io.on('connection', socket => {
     if (!p.joined || typeof msg !== 'string' || Date.now() - chatAt < 800) return;
     chatAt = Date.now();
     msg = msg.trim().slice(0, 250);
-    if (msg) io.emit('chat', { name: p.name, msg, role: p.role, pet: p.pet });
+    if (msg) io.emit('chat', { name: p.name, msg, role: p.role, job: p.job, pet: p.pet });
   });
 
   socket.on('voiceJoin', v => {
@@ -93,6 +94,20 @@ io.on('connection', socket => {
     else if (d.candidate && typeof d.candidate.candidate === 'string' && d.candidate.candidate.length < 2000) payload.candidate = { candidate: d.candidate.candidate, sdpMid: d.candidate.sdpMid, sdpMLineIndex: d.candidate.sdpMLineIndex, usernameFragment: d.candidate.usernameFragment };
     else return;
     io.to(d.to).emit('voiceSignal', payload);
+  });
+
+
+  socket.on('setShift',(d,ack)=>{const reply=typeof ack==='function'?ack:()=>{};const t=players.get(d?.id);if(p.role!=='admin'||!p.joined||!t?.joined||t.role==='admin'||!['off','morning','afternoon','night'].includes(d?.shift))return reply({ok:false,error:'Không có quyền hoặc dữ liệu sai.'});t.shift=d.shift;io.emit('presence',[...players.values()]);reply({ok:true});});
+  socket.on('setJob', (d, ack) => {
+    const jobs = ['guest', 'doctor', 'assistant', 'groomer', 'reception'];
+    if (p.role !== 'admin') return typeof ack === 'function' && ack({ ok: false, error: 'Bạn không có quyền.' });
+    if (!d || typeof d.id !== 'string' || typeof d.job !== 'string' || !jobs.includes(d.job)) return typeof ack === 'function' && ack({ ok: false, error: 'Dữ liệu không hợp lệ.' });
+    const target = players.get(d.id);
+    if (!target?.joined) return typeof ack === 'function' && ack({ ok: false, error: 'Không tìm thấy người chơi.' });
+    if (target.role === 'admin') return typeof ack === 'function' && ack({ ok: false, error: 'Không phân công lại Admin.' });
+    target.job = d.job;
+    io.emit('presence', [...players.values()]);
+    if (typeof ack === 'function') ack({ ok: true });
   });
 
   socket.on('disconnect', () => {
