@@ -13,6 +13,7 @@ const server = createServer(app);
 const io = new Server(server, { maxHttpBufferSize: 32768 });
 app.use(express.static(path.join(root, 'public')));
 app.use('/three', express.static(path.join(root, 'node_modules/three/build')));
+app.get('/version',(req,res)=>res.json({version:'4.3'}));
 app.get('/health', (req, res) => res.send('OK'));
 const players = new Map(), voice = new Set();
 const voicePresence = () => io.emit('voicePresence', [...voice]);
@@ -60,6 +61,7 @@ io.on('connection', socket => {
   socket.on('move', v => {
     if (!p.joined || !v || !Number.isFinite(v.x) || !Number.isFinite(v.z) || Date.now() - last < 40) return;
     last = Date.now();
+    p.facing=Number.isFinite(v.facing)?v.facing%(2*Math.PI):0;
     p.x = clamp(v.x, -16, 16);
     p.z = clamp(v.z, -13, 13);
     socket.broadcast.emit('move', p);
