@@ -1,1 +1,17 @@
-{"name":"eco-virtual-clinic","version":"1.0.0","private":true,"type":"module","scripts":{"start":"node server.js"},"engines":{"node":"22.x"},"dependencies":{"express":"4.21.2","socket.io":"4.8.1","three":"0.170.0"}}
+{
+  "name": "eco-virtual-clinic",
+  "version": "4.6.5",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": "22.x"
+  },
+  "dependencies": {
+    "express": "4.21.2",
+    "socket.io": "4.8.1",
+    "three": "0.170.0"
+  }
+}
