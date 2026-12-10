@@ -33,12 +33,46 @@ function pothos(x,z,s=1,h=1.8){ cylinder(x,.2,z,.26*s,.4,0xe5e2d9,.18*s); for(le
 function fishPond(x,z){cylinder(x,.18,z,.95,.36,0xb9aa91);cylinder(x,.37,z,.83,.025,0x69aab6);for(let i=0;i<4;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),mat(i%2?0xf2e8d2:0xe78b45));f.scale.set(1.8,.25,.7);f.position.set(x+Math.cos(i*1.57)*.45,.39,z+Math.sin(i*1.57)*.45);scene.add(f);}addBlocker(x,z,1.9,1.9,.02);}
 function gardenZone(x,z){ floor(x,z,7.2,4.2,'grass'); box(x,-.12,z,7.5,.08,4.5,0xd9ccb3); for(const sx of[-3.2,0,3.2]) pothos(x+sx,z+.8,.9,1.5); for(const sx of[-2.5,2.5]) plant(x+sx,z-1.0); box(x,.16,z-1.65,5.8,.08,.28,0xcab58f); for(const sx of[-2.2,0,2.2]) for(const sz of[-1.55,-1.75]) cylinder(x+sx,.18,z+sz,.12,.04,0xe7dfce); label('KHU VƯỜN',x,1.2,z+2.2,2.2,.35,'#3d7150'); }
 let poolDog=null, poolCenter=null;
-function dogPool(x,z){ const outerW=9.2, outerD=6.2, innerW=7.6, innerD=4.6; box(x,-.18,z,outerW,.22,outerD,0xd7d9d8); box(x,-.80,z,innerW,.98,innerD,0x87b6c5); const water=new THREE.Mesh(new THREE.BoxGeometry(innerW-.18,.54,innerD-.18), new THREE.MeshStandardMaterial({color:0x59b8d8,transparent:true,opacity:.82,roughness:.08,metalness:.05})); water.position.set(x,-.24,z); water.receiveShadow=true; scene.add(water); for(const sx of[-outerW/2+.14,outerW/2-.14]) box(x+sx,.04,z,.18,.18,outerD,0xf2f2ee); for(const sz of[-outerD/2+.14,outerD/2-.14]) box(x,.04,z+sz,outerW,.18,.18,0xf2f2ee); for(let i=0;i<4;i++) box(x-3.2+i*.22,-.02,z+2.28,.18,.06,.44,0xd8ccb8); box(x,.04,z+3.55,6.8,.08,1.15,0xcaa57b); for(const sx of[-2.5,-.85,.85,2.5]) cylinder(x+sx,.12,z+3.55,.08,.12,0xe7dccd); label('DỊCH VỤ HỒ BƠI • CHO CHÓ BƠI',x,1.0,z+4.08,4.55,.34,'#1a6e90'); box(x-3.15,-.18,z,1.16,.22,1.42,0xe8ecee); for(const sy of[-.56,-.40,-.24,-.08]) box(x-3.15,sy,z,.98,.08,1.18,0xd7dee2); box(x+2.75,.58,z-1.32,1.25,.14,1.28,0xbfc8cb); for(const sx of[-.48,.48]) for(const sz of[-.48,.48]) box(x+2.75+sx,.28,z-1.32+sz,.08,.56,.08,0xc8b48b); box(x+2.75,1.02,z-1.32,.98,.08,.14,0xc8b48b); const slide=new THREE.Mesh(new THREE.BoxGeometry(1.14,.12,2.92), mat(0xf5d36d)); slide.position.set(x+1.98,.14,z-.05); slide.rotation.x=-0.58; scene.add(slide); for(const sx of[-.52,.52]){ const rail=new THREE.Mesh(new THREE.BoxGeometry(.08,.28,2.78), mat(0x7fa0aa)); rail.position.set(x+1.98+sx,.32,z-.05); rail.rotation.x=-0.58; scene.add(rail); } label('CẦU TUỘT CHÓ',x+2.32,1.08,z-2.2,2.25,.32,'#8c6b1e'); const ring=new THREE.Mesh(new THREE.TorusGeometry(.42,.095,10,22), new THREE.MeshStandardMaterial({color:0xff6c5f,roughness:.5})); ring.rotation.x=Math.PI/2; ring.position.set(x-.3,-.03,z+.25); scene.add(ring); const dog=makePet('dog',0xc79457); dog.position.set(x-.9,-.06,z+.15); dog.rotation.y=.8; dog.scale.setScalar(.78); poolDog=dog; poolCenter={x,z}; addBlocker(x,z,innerW-.2,innerD-.2,.02); addBlocker(x+2.75,z-1.32,1.4,1.4,.02); }
+function dogPool(x,z){
+ const w=8.0,d=5.0,ix=w/2,iz=d/2;
+ box(x,-.85,z,w,.12,d,0x91c6d6);
+ for(const k of [-1,1]){box(x+k*ix,-.41,z,.22,.82,d+.22,0xc6dce0);box(x,-.41,z+k*iz,w+.22,.82,.22,0xc6dce0);box(x+k*(ix+.18),.025,z,.38,.08,d+.75,0xf0eee6);box(x,.025,z+k*(iz+.18),w+.75,.08,.38,0xf0eee6);}
+ const water=new THREE.Mesh(new THREE.PlaneGeometry(w-.18,d-.18),new THREE.MeshStandardMaterial({color:0x58b7d7,transparent:true,opacity:.72,roughness:.25,metalness:.04,depthWrite:false,side:THREE.DoubleSide}));water.rotation.x=-Math.PI/2;water.position.set(x,-.23,z);scene.add(water);
+ for(let i=0;i<4;i++)box(x-3.1,-.65+i*.15,z+1.8-i*.35,1.15,.15,.42,0xe0e7e7);
+ // Slide platform, gentle ramp and side rails. Entirely within the pool perimeter.
+ box(x+2.55,.55,z-1.65,1.25,.14,1.1,0xd4dadd);for(const a of[-.48,.48])for(const b of[-.4,.4])box(x+2.55+a,.13,z-1.65+b,.08,.85,.08,steel);
+ for(let i=0;i<4;i++)box(x+2.55,.07+i*.13,z-2.30+i*.14,1.0,.1,.2,0xd4dadd);
+ const slide=box(x+2.55,.20,z-.31,1.16,.10,2.5,0xf5d36d);slide.rotation.x=.35;
+ for(const k of[-1,1]){const rail=box(x+2.55+k*.55,.31,z-.31,.08,.24,2.5,0x8faeb6);rail.rotation.x=.35;}
+ box(x,.035,z+3.45,7.8,.07,1.3,0xe0d4be);
+ label('HỒ BƠI CHÓ',x,1.05,z+4.10,3.2,.34,'#1a6e90');
+ poolDog=makePet('dog',0xc79457);poolDog.scale.setScalar(.78);poolCenter={x,z};poolDog.position.set(x,-.64,z);
+ // Only the actual pool opening is non-walkable. Camera can look across water.
+ addBlocker(x,z,w+.10,d+.10,.02);blockers.at(-1).cameraIgnore=true;
+}
 function bench(x,z){ box(x,.45,z,2,.22,.65,wood); box(x,.85,z-.3,2,.65,.12,0x98a99e); for(const a of[-.8,.8]) box(x+a,.2,z,.12,.4,.55,dark); addBlocker(x,z,2.1,.75,.12); }
 function ownerSeat(x,z,rot=0){ const g=new THREE.Group(); const seat=box(0,.42,0,.62,.1,.62,0xd8cab5,g); const back=box(0,.84,-.24,.62,.75,.08,0xd8cab5,g); for(const sx of[-.23,.23]) for(const sz of[-.23,.23]) box(sx,.2,sz,.06,.4,.06,dark,g); g.position.set(x,0,z); g.rotation.y=rot; scene.add(g); addBlocker(x,z,.78,.78,.08); return g;}
 function seatingCluster(x,z){ const tTop=box(x,.52,z,.95,.08,.95,0xe7dfd0); for(const sx of[-.32,.32]) for(const sz of[-.32,.32]) box(x+sx,.24,z+sz,.06,.48,.06,dark); addBlocker(x,z,1.05,1.05,.08); ownerSeat(x-1.05,z,.5); ownerSeat(x+1.05,z,-.5); ownerSeat(x,z-1.05,3.14); ownerSeat(x,z+1.05,0); }
 function hiddenRestroom(x,z){const w=3.2,d=3.4;floor(x,z,w,d,'wood');box(x,1.65,z-d/2,w,3.3,.15,cream);addBlocker(x,z-d/2,w,.15,.02);for(const k of [-1,1]){box(x+k*w/2,1.65,z,.14,3.3,d,cream);addBlocker(x+k*w/2,z,.14,d,.02);}frontWithDoor(x,z+d/2,w,1.45);const door=doors.at(-1);for(const g of door.panels)g.children[0].material=new THREE.MeshStandardMaterial({color:0xc3d4d8,roughness:.8});for(const k of [-1,1])box(x+k*1.17,1.65,z+d/2,.84,3.3,.12,cream);label('WC',x,3.05,z+d/2+.1,1,.3);box(x-.75,.42,z-.85,.62,.84,.65,0xffffff);box(x-.75,.84,z-1.03,.55,.42,.22,0xffffff);box(x+.75,.48,z-.85,.8,.96,.55,wood);box(x+.75,1,z-.85,.86,.12,.6,0xffffff);box(x+.75,1.65,z-1.55,.8,.65,.035,0xb9d5df);addBlocker(x-.75,z-.85,.62,.65,.02);addBlocker(x+.75,z-.85,.8,.6,.02);}
-function alley285(x,z){ floor(x,z,33,3.2,'wood'); for(let i=0;i<5;i++){ const bx=-13+i*6.5; box(bx,1.55,z-.85,5.2,3.1,.16,0x7b654f); box(bx,.95,z-.64,4.5,1.9,.08,0x2e2e2e); box(bx,2.55,z-.66,3.9,.7,.09,0xb1261d); label('CHO THUÊ',bx,2.55,z-.57,1.7,.26,'#ffe28e'); } box(-13.7,1.6,z-.83,.2,3.2,1.1,0x4b3c30); box(13.7,1.6,z-.83,.2,3.2,1.1,0x4b3c30); label('HẺM 285 CMT8',0,2.85,z-.45,3.2,.34,'#124d68'); for(const lx of [-12,-8,-4,0,4,8,12]) sphere(lx,3.45,z+.1,.11,0xfff6d7); for(const pair of [[-12,-8],[-8,-4],[-4,0],[0,4],[4,8],[8,12]]){ const [a,b]=pair; const wire=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,Math.abs(b-a),8), mat(0x5c5c5c)); wire.position.set((a+b)/2,3.45,z+.1); wire.rotation.z=Math.PI/2; scene.add(wire);} }
+function alley285(x,z){
+ // Alley reference: actual ECO sign, neighboring architecture is illustrative.
+ box(0,-.075,z+3.2,34,.15,6.4,0x777a78);
+ box(0,-.04,z+.55,34,.08,1.1,0xc6c4b9);
+ const wallZ=z; const gap=4.4;
+ // Narrow shop front, glass sliding entrance and gray sign above.
+ for(const k of[-1,1]){box(k*2.8,1.6,wallZ,1.2,3.2,.28,0x555b5d);addBlocker(k*2.8,wallZ,1.2,.28,.04);}
+ frontWithDoor(0,wallZ,gap,3.1,0x454c50);
+ box(0,5.1,wallZ,6.8,3.65,.25,0x666c6e);
+ photo('eco-facade-sign.webp',0,5.1,wallZ+.14,6.7,3.57);
+ label('285/42',-2.8,2.12,wallZ+.16,1.0,.35,'#555b5d');
+ box(0,7.15,wallZ,6.8,.55,.28,0xe3d7c4);
+ for(let i=0;i<4;i++){const xx=-2.55+i*1.7;box(xx,7.03,wallZ+.55,.06,.06,.9,steel);box(xx,6.97,wallZ+1,.28,.10,.24,0xf1eee0);const lamp=new THREE.PointLight(0xfff1d5,8,4,2);lamp.position.set(xx,6.94,wallZ+.85);scene.add(lamp);}
+ // Neighboring closed shopfronts, no invented business names.
+ for(const k of[-1,1])for(let i=0;i<2;i++){const xx=k*(6.7+i*6.4);box(xx,3.1,wallZ,6.5,6.2,.36,i?0xb7b0a6:0xd0c9bf);box(xx,1.4,wallZ+.20,5.7,2.8,.08,0x7f807b);for(let j=0;j<16;j++)box(xx,.12+j*.17,wallZ+.25,5.65,.025,.035,0xaaa9a2);box(xx,4.65,wallZ+.22,3.7,1.65,.09,0x535c5d);for(let j=0;j<7;j++)box(xx-1.55+j*.52,4.65,wallZ+.28,.055,1.65,.055,0xc0bdb3);addBlocker(xx,wallZ,6.5,.36,.04);}
+ // Opposite side wall set back from the roadway; broad continuous pedestrian path.
+ box(0,1.7,z+6.65,34,3.4,.2,0xb6b4ad);addBlocker(0,z+6.65,34,.2,.04);
+ label('HẺM 285 CÁCH MẠNG THÁNG 8',0,2.7,z+6.52,5.5,.35,'#245b78');
+}
 function table(x,z,w=2,d=.9){ const top=box(x,.9,z,w,.12,d,steel); top.material.metalness=.65; top.material.roughness=.28; box(x,.45,z,.45,.85,.4,steel); box(x,.09,z,1,.12,.65,steel); addBlocker(x,z,w,d,.15); }
 function cabinet(x,z,w){ box(x,.49,z,w,.98,.65,cream); box(x,1.02,z,w+.08,.08,.75,steel); for(let a=-w/2+.35;a<w/2;a+=.7){ box(x+a,.55,z+.335,.025,.8,.02,0xc0c2bb); box(x+a+.15,.78,z+.36,.22,.035,.04,dark);} addBlocker(x,z,w,.75,.12); }
 function device(x,z,file,name,w=.8){ box(x,1.35,z,w,.6,.55,0xe9eeee); photo(file,x,1.38,z+.282,w*.95,.56); label(name,x,1.9,z+.25,1.35,.24,'#3f5f79'); addBlocker(x,z,w,.55,.1); }
@@ -54,8 +88,11 @@ for(const lx of[-.28,.18]) for(const lz of[-.13,.13]){ const leg=new THREE.Mesh(
 function roamingPet(type,path,speed,color,bob=.08){ const mesh=makePet(type,color); decorAnimals.push({mesh,path,speed,t:Math.random()*path.length,bob}); }
 
 // world
-box(0,-.22,0,35,.3,32,0xbdbcb2); floor(0,3.6,18,12.4,'grass'); for(const x of[-9,9]) floor(x,3.2,4.4,14.6,'wood'); floor(0,-3.2,25,2.8,'wood');
-addBlocker(0,-15.6,34.8,.6,.05); addBlocker(0,15.6,34.8,.6,.05); addBlocker(-17.3,0,.6,31.6,.05); addBlocker(17.3,0,.6,31.6,.05);
+// Split ground meshes around the pool hole; avoid a hidden solid plane above the water.
+function groundRect(x0,x1,z0,z1,kind){if(x1<=x0||z1<=z0)return;const x=(x0+x1)/2,z=(z0+z1)/2,w=x1-x0,d=z1-z0;if(kind)floor(x,z,w,d,kind);else box(x,-.22,z,w,.3,d,0xbdbcb2);}
+function groundWithHole(x0,x1,z0,z1,kind){const a=Math.max(x0,-4),b=Math.min(x1,4),c=Math.max(z0,6.3),d=Math.min(z1,11.3);if(a>=b||c>=d)return groundRect(x0,x1,z0,z1,kind);groundRect(x0,a,z0,z1,kind);groundRect(b,x1,z0,z1,kind);groundRect(a,b,z0,c,kind);groundRect(a,b,d,z1,kind);}
+groundWithHole(-17.5,17.5,-16,23.2);groundWithHole(-8.9,8.9,-2.6,14.7,'grass');for(const x of[-10,10])floor(x,5,3.2,19,'wood');floor(0,-3.2,25,2.8,'wood');
+addBlocker(0,-15.6,34.8,.6,.05); addBlocker(0,22.95,34.8,.6,.05); addBlocker(-17.3,3.5,.6,39,.05); addBlocker(17.3,3.5,.6,39,.05);
 room(-12.4,2.8,6.4,8.4,'SPA & GROOMING',2.8); room(12.6,2.8,6.4,8.4,'PET HOTEL',2.8); room(-8.4,-8,10.4,7,'KHÁM • XÉT NGHIỆM',2.5); room(3.9,-8,6.4,7,'X-QUANG',2.4); room(10.8,-8,7.4,7,'PHÒNG MỔ',2.6);
 // reception
 const recStart=scene.children.length, recBlock=blockers.length;
@@ -63,11 +100,11 @@ box(0,.58,-3.6,4.8,1.16,.85,wood); for(let x=-2.3;x<2.4;x+=.14) box(x,.58,-3.14,
 for(const obj of scene.children.slice(recStart)){obj.position.x-=.5;obj.position.z+=2.0;};for(const b of blockers.slice(recBlock)){b.minX-=.5;b.maxX-=.5;b.minZ+=2;b.maxZ+=2;}
 for(const x of[-6,6]){ plant(x+1.4,-3.8);} for(const x of[-7.8,7.8]) for(const z of[-1,3,7]) plant(x,z);  
 // outdoor catwall + hidden guest restroom + alley frontage
-catWallOutdoor(8.5,8.2);
-hiddenRestroom(14.35,11.2);
-alley285(0,14.05);
+catWallOutdoor(14.6,8.8);
+hiddenRestroom(14.35,12.0);
+alley285(0,16.2);
 // Wider yard and clearer routes to all rooms.
-plant(-15,12.8); plant(-15,10.4); plant(-10.8,11.3); gardenZone(-7.6,11.6); fishPond(-7.6,11.6); dogPool(0.2,8.85); pothos(6.9,10.6,.95,1.6); pothos(11.4,9.2,.9,1.4); pothos(-4.2,10.5,.9,1.5); plant(5.6,12.6); plant(13.2,12.0);
+plant(-15,12.8); plant(-15,10.4); plant(-10.8,11.3); gardenZone(-11.6,11.6); fishPond(-11.6,11.6); dogPool(0,8.8); pothos(12.2,14.3,.95,1.6); pothos(16.1,9.2,.9,1.4); pothos(-15.6,14.0,.9,1.5);
 // clinic furnishings
 cabinet(-8.25,-10.65,8.8); device(-11.15,-10.65,'cbc.webp','CBC'); device(-9.25,-10.65,'chem.webp','SINH HÓA',1); device(-7.1,-10.65,'micro.webp','KÍNH HIỂN VI'); table(-8.35,-7,2.35,1.12); box(-12.0,.55,-7,.55,1.1,.65,cream); box(-12.0,1.25,-7,.7,.13,.6,steel); box(-12.0,1.7,-7,.8,.6,.09,cream); photo('us.webp',-12.0,1.69,-6.94,.74,.55);  for(const a of[-.25,.25]) for(const b of[-.28,.28]) cylinder(-12.0+a,.12,-7+b,.13,.1,dark); addBlocker(-12.0,-7,1.1,1.1,.1); framedArt(-12.1,1.8,-10.95,1.1,1.4,'dog'); framedArt(-4.9,1.8,-10.95,1.1,1.4,'cat');
 // xray (moved next to surgery)
@@ -138,9 +175,9 @@ for(const [i,z] of [.05,2.45,4.85].entries()){
 framedArt(11.1,1.9,-1.28,1.05,1.3,'cat');
 const hotelTitle=label('ECO PREMIUM PET HOTEL',12.45,2.85,-1.28,3.9,.35,'#56796b');
 // courtyard agility and pergola
-for(let i=0;i<2;i++){ const m=box(-3.2+i*1.5,.65,3,1.75,.12,1.2,wood); m.rotation.z=i?-.65:.65; addBlocker(-3.2+i*1.5,3,1.8,1.25,.08);} for(let i=0;i<6;i++){ cylinder(2.6+i*.55,.58,3,.045,1.16,i%2?blue:0xffffff); cylinder(2.6+i*.55,.05,3,.18,.1,cream);} for(const x of[-8,8]){ for(const z of[-1,3,7]) box(x,1.8,z,.14,3.6,.14,dark); box(x,3.5,3,.18,.18,9,dark);} for(let z=-1;z<=7;z+=1.15){ box(0,3.5,z,16,.055,.055,dark); for(let x=-6;x<=6;x+=3){ const bulb=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),new THREE.MeshStandardMaterial({color:0xffe4ac,emissive:0xffc36a,emissiveIntensity:1.3})); bulb.position.set(x,3.35,z); scene.add(bulb); } } for(const x of[-5,5]) plant(x,8.6); plant(8.8,9.8); plant(8.6,6.9); plant(6.2,10.9);
+for(let i=0;i<2;i++){ const m=box(-3.2+i*1.5,.65,3,1.75,.12,1.2,wood); m.rotation.z=i?-.65:.65; addBlocker(-3.2+i*1.5,3,1.8,1.25,.08);} for(let i=0;i<6;i++){ cylinder(2.6+i*.55,.58,3,.045,1.16,i%2?blue:0xffffff); cylinder(2.6+i*.55,.05,3,.18,.1,cream);} for(const x of[-8,8]){ for(const z of[-1,3,7]) box(x,1.8,z,.14,3.6,.14,dark); box(x,3.5,3,.18,.18,9,dark);} for(let z=-1;z<=7;z+=1.15){ box(0,3.5,z,16,.055,.055,dark); for(let x=-6;x<=6;x+=3){ const bulb=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),new THREE.MeshStandardMaterial({color:0xffe4ac,emissive:0xffc36a,emissiveIntensity:1.3})); bulb.position.set(x,3.35,z); scene.add(bulb); } } 
  
-roamingPet('dog',[[-5.5,6.2],[-1,7.4],[3.8,5.6],[2.2,1.8],[-2.5,2.4]],.12,0xc79457); roamingPet('cat',[[10.9,0],[11.5,4.8],[10.1,5.1],[10.1,1.0]],.09,0xe7dcc9,.05); roamingPet('dog',[[-13.2,1.6],[-11.5,4.2],[-10.2,.8],[-12.5,-2.2]],.08,0xb88a63,.06);
+roamingPet('dog',[[-5.5,5.1],[-1,5.2],[3.8,5.1],[2.2,1.8],[-2.5,2.4]],.12,0xc79457); roamingPet('cat',[[10.9,0],[11.5,4.8],[10.1,5.1],[10.1,1.0]],.09,0xe7dcc9,.05); roamingPet('dog',[[-13.2,1.6],[-11.5,4.2],[-10.2,.8],[-12.5,-2.2]],.08,0xb88a63,.06);
 
 // Christmas decorations, outside the central walking route.
 const festiveBulbs=[];
@@ -151,7 +188,7 @@ for(const x of [-7.9,7.9])for(let j=0;j<18;j++){const z=-1+j*.46;const m=festive
 label('MERRY CHRISTMAS • ECO',0,3.75,-3.7,5.0,.45,'#9f2635');
 function festiveTick(now){for(let i=0;i<festiveBulbs.length;i++)festiveBulbs[i].material.emissiveIntensity=.45+.35*Math.sin(now*2+i*.6);}
 let facing=0,yaw=0,pitch=.48,distance=6,firstPerson=false;
-const socket=io(), avatars=new Map(); const JOBS=['guest','doctor','assistant','groomer','reception']; const JOB_LABEL={guest:'Khách',doctor:'Bác sĩ',assistant:'Trợ lý',groomer:'Groomer',reception:'Lễ tân'}; const JOB_SHORT={guest:'Khách',doctor:'BS',assistant:'Trợ lý',groomer:'Groomer',reception:'Lễ tân'}; let myId=null, joined=false, nickname='Khách', myRole='visitor', myPet='none', myJob='guest'; let pos={x:0,z:8}, keys=new Set(), joy={x:0,y:0}, lookJoy={x:0,y:0}, lastSend=0, latestPresence=[];
+const socket=io(), avatars=new Map(); const JOBS=['guest','doctor','assistant','groomer','reception']; const JOB_LABEL={guest:'Khách',doctor:'Bác sĩ',assistant:'Trợ lý',groomer:'Groomer',reception:'Lễ tân'}; const JOB_SHORT={guest:'Khách',doctor:'BS',assistant:'Trợ lý',groomer:'Groomer',reception:'Lễ tân'}; let myId=null, joined=false, nickname='Khách', myRole='visitor', myPet='none', myJob='guest'; let pos={x:0,z:19.4}, keys=new Set(), joy={x:0,y:0}, lookJoy={x:0,y:0}, lastSend=0, latestPresence=[];
 function avatar(p){ const g=new THREE.Group(); box(0,.75,0,.52,.7,.35,p.color,g); for(const x of[-.17,.17]){ box(x,.25,0,.17,.5,.2,0x45564d,g); box(x*2.1,.77,0,.15,.58,.18,p.color,g);} const head=new THREE.Mesh(new THREE.SphereGeometry(.28,12,8),mat(0xf1c7a2)); head.position.y=1.34; g.add(head); box(0,1.34,-.265,.09,.08,.10,0xe0ae88,g);for(const ex of [-.105,.105])box(ex,1.40,-.252,.045,.045,.035,dark,g); const cv=document.createElement('canvas'); cv.width=256; cv.height=96; const tex=new THREE.CanvasTexture(cv); const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false,transparent:true})); sp.position.y=1.9; sp.scale.set(1.45,.5,1); g.add(sp); scene.add(g); const a={g,cv,tex,name:'',role:'visitor',job:'guest',pet:'none',companions:[]}; avatars.set(p.id,a); updateName(a,p.name,p.role,p.pet,p.job); return a; }
 function petLabel(pet){ return pet==='dog'?'🐶':pet==='cat'?'🐱':pet==='both'?'🐶🐱':'👀'; }
 function staffLine(role,job){ return (role==='admin'?'ADMIN':'') + (job&&job!=='guest'?(role==='admin'?' • ':'')+JOB_SHORT[job]:''); }
@@ -193,12 +230,13 @@ pad.onpointerdown=e=>{ pad.setPointerCapture(e.pointerId); joy=steerPad(e,pad); 
 lookpad.onpointerdown=e=>{ lookpad.setPointerCapture(e.pointerId); lookJoy=steerPad(e,lookpad); setKnob('lookknob',lookJoy); }; lookpad.onpointermove=e=>{ if(lookpad.hasPointerCapture(e.pointerId)){ lookJoy=steerPad(e,lookpad); setKnob('lookknob',lookJoy); } }; lookpad.onpointerup=lookpad.onpointercancel=resetLook;
 function resize(){ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight);} window.addEventListener('resize',resize);
 function blocked(x,z,r=.30){return blockers.some(b=>!(b.doorway&&b.door.open>.88)&&x+r>b.minX&&x-r<b.maxX&&z+r>b.minZ&&z-r<b.maxZ);} 
-function resolveCollisions(target,r=.30){let p={...pos};const dx=target.x-p.x,dz=target.z-p.z,n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.09));for(let i=0;i<n;i++){let x=THREE.MathUtils.clamp(p.x+dx/n,-16,16),z=THREE.MathUtils.clamp(p.z+dz/n,-13,13);if(!blocked(x,p.z,r))p.x=x;if(!blocked(p.x,z,r))p.z=z;}return p;}
+function recoverPosition(p){if(!blocked(p.x,p.z))return p;for(let radius=.25;radius<=20;radius+=.25){for(let i=0;i<64;i++){const a=i*Math.PI/32,x=p.x+Math.cos(a)*radius,z=p.z+Math.sin(a)*radius;if(x>=-16&&x<=16&&z>=-13&&z<=22.2&&!blocked(x,z))return {x,z};}}return {x:0,z:19.4};}
+function resolveCollisions(target,r=.30){let p=recoverPosition(pos);if(p.x!==pos.x||p.z!==pos.z)return p;const dx=target.x-p.x,dz=target.z-p.z,n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.09));for(let i=0;i<n;i++){let x=THREE.MathUtils.clamp(p.x+dx/n,-16,16),z=THREE.MathUtils.clamp(p.z+dz/n,-13,22.2);if(!blocked(x,p.z,r))p.x=x;if(!blocked(p.x,z,r))p.z=z;}return p;}
 // Segment sweep: first obstacle between the avatar and desired camera.
 function cameraLimit(origin, dir, length, obstacles, radius=.20){
  let limit=length;
  for(const b of obstacles){
-  if(b.doorway&&b.door.open>.88)continue;
+  if(b.cameraIgnore||(b.doorway&&b.door.open>.88))continue;
   let lo=0,hi=limit;
   for(const [o,v,mn,mx] of [[origin.x,dir.x,b.minX-radius,b.maxX+radius],[origin.y,dir.y,-.1,3.5],[origin.z,dir.z,b.minZ-radius,b.maxZ+radius]]){
    if(Math.abs(v)<1e-8){if(o<mn||o>mx){lo=1;hi=0;break;}}else{let a=(mn-o)/v,c=(mx-o)/v;if(a>c)[a,c]=[c,a];lo=Math.max(lo,a);hi=Math.min(hi,c);if(lo>hi)break;}
@@ -219,7 +257,7 @@ function animateDoors(dt){for(const d of doors){const near=Math.hypot(pos.x-d.x,
 let clock=new THREE.Clock();
 function updateRoamingAnimals(dt,now){ for(const a of decorAnimals){ const pts=a.path; a.t=(a.t+a.speed*dt)%pts.length; const i=Math.floor(a.t), f=a.t-i; const p0=pts[i], p1=pts[(i+1)%pts.length]; const x=THREE.MathUtils.lerp(p0[0],p1[0],f), z=THREE.MathUtils.lerp(p0[1],p1[1],f); a.mesh.position.set(x,.02+Math.abs(Math.sin(now*6+i))*a.bob,z); const heading=Math.atan2(p1[0]-p0[0],p1[1]-p0[1]); a.mesh.rotation.y=heading; const bob=Math.sin(now*8+i*1.7)*.08; a.mesh.userData.head.position.y=(a.mesh.userData.type==='dog'?.78:.74)+bob*.5; a.mesh.userData.tail.rotation.z=(a.mesh.userData.type==='dog'?.55:1.1)+Math.sin(now*10+i)*.4; a.mesh.userData.body.rotation.z=bob*.12; } }
 let swimming=false;
-function swimTick(now){if(poolDog){poolDog.position.set(poolCenter.x+2.2*Math.cos(now*.55),-.06+.03*Math.sin(now*7),poolCenter.z+1.25*Math.sin(now*.55));poolDog.rotation.y=-Math.atan2(1.25*Math.cos(now*.55),-2.2*Math.sin(now*.55));}if(swimming){const dog=avatars.get(myId)?.companions.find(c=>c.kind==='dog');if(dog&&Math.hypot(pos.x-poolCenter.x,pos.z-(poolCenter.z+3.55))<3.9&&!grooming){dog.mesh.position.set(poolCenter.x+2.25*Math.cos(now),-.06,poolCenter.z+1.22*Math.sin(now));dog.mesh.rotation.y=-Math.atan2(1.22*Math.cos(now),-2.25*Math.sin(now));}else swimming=false;}}
+function swimTick(now){if(poolDog){poolDog.position.set(poolCenter.x+2.2*Math.cos(now*.55),-.64+.03*Math.sin(now*7),poolCenter.z+1.25*Math.sin(now*.55));poolDog.rotation.y=-Math.atan2(1.25*Math.cos(now*.55),-2.2*Math.sin(now*.55));}if(swimming){const dog=avatars.get(myId)?.companions.find(c=>c.kind==='dog');if(dog&&Math.hypot(pos.x-poolCenter.x,pos.z-(poolCenter.z+3.55))<3.9&&!grooming){dog.mesh.position.set(poolCenter.x+2.25*Math.cos(now),-.64,poolCenter.z+1.22*Math.sin(now));dog.mesh.rotation.y=-Math.atan2(1.22*Math.cos(now),-2.25*Math.sin(now));}else {swimming=false;$('swimBtn').textContent='Dịch vụ hồ bơi';}}}
 function loop(){ requestAnimationFrame(loop); const dt=Math.min(clock.getDelta(),.05), now=performance.now()/1000; yaw -= (lookJoy.x+(keys.has('e')?1:0)-(keys.has('q')?1:0))*dt*2.6; pitch = THREE.MathUtils.clamp(pitch + lookJoy.y*dt*1.6, firstPerson?-.9:.12, 1.25); let x=joy.x+(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0), z=joy.y+(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0); const l=Math.max(1,Math.hypot(x,z)); if(joined&&(x||z)&&!['bath','dry'].includes(grooming?.stage)){  const target={ x:pos.x+(x*Math.cos(yaw)+z*Math.sin(yaw))/l*3.3*dt, z:pos.z+(z*Math.cos(yaw)-x*Math.sin(yaw))/l*3.3*dt }; const next=resolveCollisions(target);const dx=next.x-pos.x,dz=next.z-pos.z;if(Math.hypot(dx,dz)>.0005){const angle=Math.atan2(-dx,-dz);const delta=Math.atan2(Math.sin(angle-facing),Math.cos(angle-facing));facing+=delta*Math.min(1,dt*15);}pos=next; } if(joined&&performance.now()-lastSend>65){socket.emit('move',{...pos,facing});lastSend=performance.now();} const me=avatars.get(myId); if(me){ me.g.position.set(pos.x,0,pos.z); me.g.rotation.y=facing; me.g.visible=!firstPerson; } if(firstPerson){ camera.position.set(pos.x,1.48,pos.z); camera.lookAt(pos.x-Math.sin(yaw)*Math.cos(pitch),1.48-Math.sin(pitch),pos.z-Math.cos(yaw)*Math.cos(pitch)); } else { const cam=thirdPersonCam(dt); if(cam.arm<.65){if(me)me.g.visible=false;camera.position.copy(cam.origin);camera.lookAt(cam.origin.clone().addScaledVector(cam.dir,-1));}else{camera.position.copy(cam.origin).addScaledVector(cam.dir,cam.arm);camera.lookAt(cam.origin);} } animateDoors(dt); updateRoamingAnimals(dt,now); updateCompanions(dt,now); groomingTick(now); swimTick(now); festiveTick(now); renderer.render(scene,camera); }
 makeStaffNpc('Lễ tân ECO','reception',-.5,-2.25,Math.PI);
 makeStaffNpc('Bác sĩ','doctor',-6.2,-8.5,Math.PI,0xf4f4f0);
@@ -238,7 +276,7 @@ async function stopMic(){ voiceOn=false; if(stream){ stream.getTracks().forEach(
 $('listenBtn').onclick=async()=>{ if(!joined||!socket.connected) return voiceNote('Vào phòng khám và kết nối trước.'); if(listenOn){ await stopMic(); setListening(false); voiceNote('Đã tắt nghe và micro.'); } else { setListening(true); voiceNote('Đang nghe kênh công cộng. Micro vẫn tắt.'); } };
 let micBusy=false; $('micBtn').onclick=async()=>{ if(micBusy)return; if(voiceOn){ await stopMic(); voiceNote('Micro đã tắt.'); return; } if(!joined||!socket.connected) return voiceNote('Vào phòng khám trước.'); if(!navigator.mediaDevices?.getUserMedia) return voiceNote('Micro cần HTTPS và trình duyệt hỗ trợ.'); micBusy=true; try{ const acquired=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false}); if(!socket.connected||document.hidden){ acquired.getTracks().forEach(t=>t.stop()); return; } stream=acquired; voiceOn=true; if(!listenOn) setListening(true); for(const p of peers.values()) await p.tr.sender.replaceTrack(stream.getAudioTracks()[0]); $('micBtn').classList.add('active'); $('micBtn').textContent='Mic bật'; $('micBtn').setAttribute('aria-pressed','true'); voiceNote('Micro đang bật · mọi người tham gia kênh thoại có thể nghe.'); stream.getAudioTracks()[0].onended=()=>stopMic(); } catch(e){ await stopMic(); voiceNote('Không mở được micro: kiểm tra quyền trình duyệt.'); } finally{ micBusy=false; } };
 socket.on('disconnect',()=>{ stopMic(); setListening(false); voiceIds=[]; }); document.addEventListener('visibilitychange',()=>{ if(document.hidden){ stopMic(); setListening(false); } }); socket.on('voiceFull',()=>{ stopMic(); setListening(false); voiceNote('Kênh thoại đã đủ 8 người.'); });
-const spots={alley:[0,13.8],yard:[0,6.8],reception:[-.5,.1],clinic:[-8.4,-5.6],xray:[3.9,-6],surgery:[11,-6],spa:[-12.4,5.8],hotel:[11.2,5.8],catwall:[6.8,7.8],garden:[-5.4,11.6],pool:[0.2,12.45],wc:[14.35,13.6]}; document.querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>{ if(!joined) return; const [x,z]=spots[b.dataset.zone]; if(grooming)return; if(!blocked(x,z)){pos={x,z};cameraArm=0;socket.emit('move',{...pos,facing});}else{alert('Lối đến đang bị chắn, vui lòng đi bộ đến khu vực.');} $('mapPanel').hidden=true; });
+const spots={alley:[0,19.4],yard:[0,5.15],reception:[-.5,.1],clinic:[-8.4,-5.6],xray:[3.9,-6],surgery:[11,-6],spa:[-12.4,5.8],hotel:[11.2,5.8],catwall:[11.8,8.8],garden:[-8.0,12.9],pool:[0,12.45],wc:[14.35,14.6]}; document.querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>{ if(!joined) return; const [x,z]=spots[b.dataset.zone]; if(grooming)return; if(!blocked(x,z)){swimming=false;$('swimBtn').textContent='Dịch vụ hồ bơi';pos={x,z};cameraArm=0;socket.emit('move',{...pos,facing});}else{alert('Lối đến đang bị chắn, vui lòng đi bộ đến khu vực.');} $('mapPanel').hidden=true; });
 
 $('swimBtn').onclick=()=>{if(!joined||!avatars.get(myId)?.companions.some(c=>c.kind==='dog')||Math.hypot(pos.x-poolCenter.x,pos.z-(poolCenter.z+3.55))>4.0||grooming){alert('Dẫn chó đến khu dịch vụ cạnh hồ bơi trước.');return;}swimming=!swimming;$('swimBtn').textContent=swimming?'Đón chó khỏi hồ':'Dịch vụ hồ bơi';};
 $('doorBtn').onclick=()=>{const d=doors.reduce((best,v)=>!best||Math.hypot(v.x-pos.x,v.z-pos.z)<Math.hypot(best.x-pos.x,best.z-pos.z)?v:best,null);if(d&&Math.hypot(d.x-pos.x,d.z-pos.z)<3)d.manual=performance.now()+5000;};for(const [v,label] of Object.entries(bathLines))$('bathLine').add(new Option(label,v));
