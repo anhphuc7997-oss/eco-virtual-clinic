@@ -11,9 +11,9 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const server = createServer(app);
 const io = new Server(server, { maxHttpBufferSize: 32768 });
-app.use(express.static(path.join(root, 'public')));
+app.use(express.static(path.join(root, 'public'), {setHeaders(res, file){if(/\.(html|js)$/.test(file))res.setHeader('Cache-Control','no-cache');}}));
 app.use('/three', express.static(path.join(root, 'node_modules/three/build')));
-app.get('/version',(req,res)=>res.json({version:'4.7.4'}));
+app.get('/version',(req,res)=>res.json({version:'4.7.6'}));
 app.get('/health', (req, res) => res.send('OK'));
 const players = new Map(), voice = new Set();
 const voicePresence = () => io.emit('voicePresence', [...voice]);
@@ -21,7 +21,7 @@ const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 
 io.on('connection', socket => {
   if (players.size >= 30) { socket.emit('full'); socket.disconnect(true); return; }
-  const p = { id: socket.id, name: 'Khách', role: 'visitor', job: 'guest', pet: 'none', joined: false, x: 0, z: 21.6, color: Math.floor(Math.random() * 0xffffff), facing:0 };
+  const p = { id: socket.id, name: 'Khách', role: 'visitor', job: 'guest', pet: 'none', joined: false, x: 0, z: 24.5, color: Math.floor(Math.random() * 0xffffff), facing:0 };
   players.set(socket.id, p);
   socket.emit('init', { id: socket.id, players: [...players.values()] });
   io.emit('presence', [...players.values()]);
@@ -63,8 +63,8 @@ io.on('connection', socket => {
     if (!p.joined || !v || !Number.isFinite(v.x) || !Number.isFinite(v.z) || Date.now() - last < 40) return;
     last = Date.now();
     p.facing=Number.isFinite(v.facing)?v.facing%(2*Math.PI):0;
-    p.x = clamp(v.x, -16, 16);
-    p.z = clamp(v.z, -13, 22.2);
+    p.x = clamp(v.x, -17.6, 17.6);
+    p.z = clamp(v.z, -14.8, 27.5);
     socket.broadcast.emit('move', p);
   });
 
