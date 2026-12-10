@@ -13,7 +13,7 @@ const server = createServer(app);
 const io = new Server(server, { maxHttpBufferSize: 32768 });
 app.use(express.static(path.join(root, 'public')));
 app.use('/three', express.static(path.join(root, 'node_modules/three/build')));
-app.get('/version',(req,res)=>res.json({version:'4.7.1'}));
+app.get('/version',(req,res)=>res.json({version:'4.7.2'}));
 app.get('/health', (req, res) => res.send('OK'));
 const players = new Map(), voice = new Set();
 const voicePresence = () => io.emit('voicePresence', [...voice]);
